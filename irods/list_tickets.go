@@ -86,10 +86,10 @@ func (t *ListTickets) Handler(ctx context.Context, request *mcp.CallToolRequest)
 		return irods_common.ToolErrorResult(outputErr), nil
 	}
 
-	return irods_common.ToolJSONResult(content)
+	return irods_common.ToolJSONResult(*content)
 }
 
-func (t *ListTickets) listTickets(fs *irodsclient_fs.FileSystem) ([]model.TicketWithRestrictions, error) {
+func (t *ListTickets) listTickets(fs *irodsclient_fs.FileSystem) (*model.ListTicketsOutput, error) {
 	outputTickets := []model.TicketWithRestrictions{}
 
 	tickets, err := fs.ListTickets()
@@ -112,5 +112,7 @@ func (t *ListTickets) listTickets(fs *irodsclient_fs.FileSystem) ([]model.Ticket
 		outputTickets = append(outputTickets, ticketEntry)
 	}
 
-	return outputTickets, nil
+	return &model.ListTicketsOutput{
+		Tickets: outputTickets,
+	}, nil
 }

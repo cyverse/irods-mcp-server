@@ -28,15 +28,32 @@ func ToolTextResult(text string) *mcp.CallToolResult {
 	return &result
 }
 
+// ToolJSONResult returns data as JSON text content and, when data is a JSON object,
+// also as structured content.
+// The MCP spec requires structuredContent to be an object, and clients such as Claude Code
+// reject a result whose structuredContent is an array, so anything else is sent only as
+// text. The text copy is what the spec recommends for clients that do not read structured
+// content.
+// Following the MCP convention, a marshal failure is reported as a tool-level error
+// (IsError: true in the result) rather than a Go error, so the returned error is always nil.
+// Handlers can return this directly.
 func ToolJSONResult(data any) (*mcp.CallToolResult, error) {
-	result := mcp.CallToolResult{}
 	jsonData, err := json.Marshal(data)
 	if err != nil {
 		return ToolErrorResult(errors.Wrapf(err, "failed to marshal data to JSON")), nil
 	}
-	result.StructuredContent = json.RawMessage(jsonData)
 
-	return &result, nil
+	result := ToolTextResult(string(jsonData))
+	if isJSONObject(jsonData) {
+		result.StructuredContent = json.RawMessage(jsonData)
+	}
+
+	return result, nil
+}
+
+// isJSONObject reports whether jsonData, the output of json.Marshal, is a JSON object
+func isJSONObject(jsonData []byte) bool {
+	return len(jsonData) > 0 && jsonData[0] == '{'
 }
 
 func ResourceTextResult(uri string, mimetype string, text string) (*mcp.ReadResourceResult, error) {

@@ -81,6 +81,13 @@ type TicketWithRestrictions struct {
 	Error        string                                  `json:"error,omitempty"`
 }
 
+// ListTicketsOutput wraps the ticket list in a JSON object: the MCP spec requires a tool's
+// structured content to be an object, and clients reject a result whose structured content
+// is an array.
+type ListTicketsOutput struct {
+	Tickets []TicketWithRestrictions `json:"tickets"`
+}
+
 type AVU struct {
 	ID        int64  `json:"id,omitempty"`
 	Attribute string `json:"attribute"`
