@@ -17,7 +17,7 @@ spec:
     spec:
       containers:
       - name: irods-mcp-server-container
-        image: cyverse/irods-mcp-server:v0.1.2
+        image: cyverse/irods-mcp-server:latest
         ports:
         - containerPort: 80
         env:

@@ -1,5 +1,5 @@
 PKG=github.com/cyverse/irods-mcp-server
-VERSION=v0.3.2
+VERSION=v0.3.3
 GOOS?=linux
 GOARCH?=$(shell go env GOARCH)
 PLATFORM?=$(GOOS)/$(GOARCH)
